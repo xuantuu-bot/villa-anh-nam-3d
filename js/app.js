@@ -6,7 +6,7 @@ const kho = {doc(k, d){ try { return JSON.parse(localStorage.getItem('villa3d.' 
 const NHOM = [...new Set(Object.values(LOP).map(l => l[0]))], cuaNhom = n => Object.keys(LOP).filter(k => LOP[k][0] === n);
 const BO = { // bộ hiển thị: [tên, ảnh, nhóm/lớp rõ, nhóm mờ, sơn kiến trúc]
   kt:['Kiến trúc', 'pc', ['tuong','cua','vuon','Kết cấu'], [], 1], kc:['Kết cấu', 'kc', ['Kết cấu'], []], ht:['Hoàn thiện', 'op', ['Hoàn thiện','thang','san','tuong'], ['Kiến trúc','Kết cấu']],
-  cn:['Cấp nước', 'cap', ['Cấp nước','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']], tn:['Thoát nước', 'tn', ['Thoát nước','Kết cấu','tb'], ['Kiến trúc','Kết cấu']], di:['Điện', 'dien', ['Điện','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']],
+  cn:['Cấp nước', 'cap', ['Cấp nước','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']], tn:['Thoát nước', 'tn', ['Thoát nước','Kết cấu','tb','dao'], ['Kiến trúc','Kết cấu']], di:['Điện', 'dien', ['Điện','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']],
   sv:['Điện sân vườn', 'vuon', ['Điện sân vườn','Kết cấu','tuong','tu'], ['Kiến trúc','Kết cấu']], ca:['Camera', 'cam', ['Camera','Kết cấu','tuong','tu'], ['Kiến trúc','Kết cấu']], dh:['Điều hòa sơ bộ', 'dh', ['Điều hòa (sơ bộ)','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']],
   dn:['Mạng, camera', 'dnhe', ['dn','dnday','cam','camday','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']],
   tr:['Đóng trần', 'tran', ['Trần'], ['Kiến trúc','Kết cấu'], 0], me:['Phối hợp cơ điện', 'day', ['Cấp nước','Thoát nước','Điện','Kết cấu'], ['Kiến trúc','Kết cấu']]};
@@ -32,7 +32,7 @@ function hien(){
   if(NHE && xongB.has(0)) canL([...S.on]);
   for(const k in lo){ const o = lo[k], mo = S.chu || S.mo.has(LOP[o.L][0]), son = S.son && LOP[o.L][0] === 'Kết cấu' && !mo;
     o.mesh.visible = S.on.has(o.L) && (S.tang === 'all' || o.f === S.tang || (o.f === 'TR' && !S.tach));
-    o.mesh.material = mo ? vl.mo : son ? vl.son : o.L === 'camv' ? vl.vung : o.L === 'cua' ? vl.kinh : vl.ro; o.mesh.renderOrder = mo ? 3 : o.L === 'camv' ? 4 : 0; o.mesh.castShadow = !mo && !S.cat.on && o.L !== 'cua' && S.bo === 'kt'; o.mesh.receiveShadow = !mo;
+    o.mesh.material = mo ? vl.mo : son ? vl.son : o.L === 'camv' || o.L === 'dao' ? vl.vung : o.L === 'cua' ? vl.kinh : vl.ro; o.mesh.renderOrder = mo ? 3 : o.L === 'camv' || o.L === 'dao' ? 4 : 0; o.mesh.castShadow = !mo && !S.cat.on && o.L !== 'cua' && o.L !== 'dao' && S.bo === 'kt'; o.mesh.receiveShadow = !mo;
     if(o.edge){ o.edge.material = mo ? netMo : netM; o.edge.visible = !S.son || mo; } if(NHE){ if(o.hien && !o.mesh.visible) nhaGPU(o); o.hien = o.mesh.visible; } o.mesh.position.y = (BAC[o.f] || 0)*S.tach; }
   R.clippingPlanes = S.cat.on ? [mpCat] : []; R.shadowMap.needsUpdate = true; ve();
 }
