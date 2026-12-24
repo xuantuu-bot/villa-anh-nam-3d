@@ -139,7 +139,7 @@ async function dongTran(){
 async function capNuoc(){
   const [D, F, B] = await Promise.all([J('cap3d'), J('tbvs'), J('dabep')]); DL.D = D; DL.F = F;
   D.pipes.forEach(p => { const a = V3(p[4], p[5], p[6]), b = V3(p[7], p[8], p[9]), v = p[1] === 'VEN' ? 'uPVC' : 'PPR';
-    const it = themItem({t:LOP[p[1]][1] + ' ' + v + ' Ø' + p[2], r:[['Loại', p[3] === 'V' ? 'Ống đứng' : 'Ống ngang'], ['Tim ống', p[6] === p[9] ? caoDo(p[6]) : caoDo(p[6]) + ' đến ' + caoDo(p[9])], ['Chiều dài', so(p[10]/1000, 2) + ' m']], L:p[1], f:p[0], k:'ong|'+p[1]+'|'+p[2], len:p[10]/1000, seg:[a, b]}); them(it, ong(a, b, p[2]/2000), LOP[p[1]][2], {ong:p[2]/2000}); });
+    const it = themItem({t:LOP[p[1]][1] + ' ' + v + ' Ø' + p[2], r:[['Loại', p[3] === 'V' ? 'Ống đứng' : 'Ống ngang'], ['Tim ống', p[6] === p[9] ? caoDo(p[6]) : caoDo(p[6]) + ' đến ' + caoDo(p[9])], ...(p[11] ? [['Được che bởi', p[11]]] : []), ['Chiều dài', so(p[10]/1000, 2) + ' m']], L:p[1], f:p[0], k:'ong|'+p[1]+'|'+p[2], len:p[10]/1000, seg:[a, b]}); them(it, ong(a, b, p[2]/2000), LOP[p[1]][2], {ong:p[2]/2000}); });
   const dam = c => '#' + new THREE.Color(c).multiplyScalar(.75).getHexString();
   D.fits.forEach(f => { const p = V3(f[5], f[6], f[7]), r = f[3]/2000*(f[2] === 'OUT' ? 1.7 : 1.36), m = dam(LOP[f[1]][2]);
     const it = themItem({t:f[9] + ' Ø' + f[3] + (f[4] && f[4] !== f[3] ? '/' + f[4] : ''), r:[['Hệ', LOP[f[1]][1]], ['Tim', caoDo(f[7])]], L:f[1], f:f[0], k:'pk|'+f[1]+'|'+f[9]+'|'+f[3]+'/'+f[4], seg:[p, p]});
@@ -150,7 +150,9 @@ async function capNuoc(){
   const nap = (it, g) => { g.updateMatrixWorld(true); g.traverse(o => { if(o.isMesh) them(it, o.geometry.clone(), '#' + o.material.color.getHexString(), {mx:o.matrixWorld}); }); };
   F.forEach(f => { const g = FX.build(T3, f); g.position.copy(V3(...f.p)); g.rotation.y = Math.atan2(f.n[0], -f.n[1]);
     const it = themItem({t:f.name, r:[['Mã hàng', f.code || 'chưa có'], ['Vị trí', f.room], ...(f.nospec ? [['Lưu ý', 'Chưa có trong đơn hàng']] : [])], L:'tb', f:f.fl, k:'tb|'+f.name+'|'+f.code, ph:f.room, tb:[f.t, g.position.clone()], seg:[g.position.clone(), g.position.clone()]}); nap(it, g); });
-  D.out.filter(o => o[3] === 'tap').forEach(o => { const g = FX.build(T3, {t:'tap'}); g.position.copy(V3(o[4], o[5], o[6])); nap(themItem({t:'Vòi rửa sân', r:[['Cao độ', caoDo(o[6])]], L:'tb', f:o[0], k:'tb|voi', vt:g.position.clone()}), g); });
+  D.out.filter(o => o[3] === 'tap').forEach(o => { const g = FX.build(T3, {t:'tap'}), tru = o[5] !== 27575; g.position.copy(V3(o[4], o[5] + (tru ? 100 : 25), o[6])); g.rotation.y = Math.PI;
+    if(tru){ const h = o[6] + 110, it = themItem({t:'Trụ che ống vòi rửa sân 200x200', r:[['Đỉnh trụ', caoDo(h - 50)], ['Ghi chú', 'Đề xuất để che ống đứng, chưa có trong bản vẽ']], L:'tb', f:o[0], k:'tb|tru'}); them(it, hop(o[4], o[5], h/2 - 50, 200, h, 200, 0), '#c9c1b4', {canh:25}); }
+    nap(themItem({t:'Vòi rửa sân', r:[['Cao độ', caoDo(o[6])]], L:'tb', f:o[0], k:'tb|voi', vt:g.position.clone()}), g); });
   xong();
 }
 async function thoatNuoc(){
