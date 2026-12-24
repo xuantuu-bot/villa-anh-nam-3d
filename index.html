@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô hình 3D Villa anh Nam</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#22282b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Villa 3D">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="gon">
+<svg hidden><defs>
+<symbol id="i-lop" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol>
+<symbol id="i-phong" viewBox="0 0 24 24"><path d="M4 21V4h16v17zM4 13h7M15 13h5M11 4v5M11 13v8"/></symbol>
+<symbol id="i-mach" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></symbol>
+<symbol id="i-kl" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 10v10"/></symbol>
+<symbol id="i-ct" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+<symbol id="i-tim" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
+<symbol id="i-cat" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v9l-8 4-8-4zM2 13h20"/></symbol>
+<symbol id="i-do" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/></symbol>
+<symbol id="i-tach" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M12 7.5v2M12 14.5v2"/></symbol>
+<symbol id="i-luu" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-lui" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-mat" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-nham" viewBox="0 0 24 24"><path d="M3 10c5 6 13 6 18 0M7 14l-2 3M12 15v4M17 14l2 3"/></symbol>
+<symbol id="i-kin" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+</defs></svg>
+<header>
+  <h1>Villa anh Nam</h1>
+  <div id="tim"><svg class="i"><use href="#i-tim"/></svg><input id="q" type="search" autocomplete="off" placeholder="Tìm cấu kiện, phòng, mạch, mã hàng" aria-label="Tìm trong mô hình"><div id="kq" hidden></div></div>
+  <div id="nap" role="status"><span></span><i></i></div>
+</header>
+<aside id="side">
+  <div id="tabs" role="tablist"></div>
+  <div id="pns">
+    <section class="pn" id="p-lop"></section><section class="pn" id="p-phong" hidden></section><section class="pn" id="p-mach" hidden></section><section class="pn" id="p-kl" hidden></section><section class="pn" id="p-ct" hidden></section>
+  </div>
+</aside>
+<main>
+  <canvas id="cv" tabindex="0" aria-label="Mô hình 3D. Kéo để xoay, cuộn để phóng, chuột phải để dời"></canvas>
+  <div id="nhan"></div>
+  <button id="kin" class="noi" aria-label="Xem toàn màn hình" aria-pressed="false"><svg class="i"><use href="#i-kin"/></svg></button>
+  <div id="goc" class="noi" role="group" aria-label="Góc nhìn"></div>
+  <div id="tin" class="noi" hidden aria-live="polite"></div>
+  <div id="hop" class="noi" hidden></div>
+  <div id="bar" class="noi"><div id="tg" role="group" aria-label="Tầng"></div><div id="cc" role="group" aria-label="Công cụ"></div></div>
+  <div id="tb" hidden role="status"></div>
+  <div id="cho"><img src="anh/pc.jpg" alt="Phối cảnh mặt tiền Villa anh Nam"><span>Đang dựng mô hình</span></div>
+</main>
+<div id="ct" hidden><div><button id="ct-x"><svg class="i"><use href="#i-lui"/></svg>Về app</button><strong></strong></div></div>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="m/walls_core.js"></script>
+<script src="m/fixtures.js"></script>
+<script src="js/dung.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

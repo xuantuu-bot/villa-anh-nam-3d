@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cấp nước và thiết bị villa (23/12/2026)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Trang phối hợp cấp nước + thiết bị: cùng khung với trang Thoát nước để anh dùng quen tay */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#15171a);--panel:light-dark(#ffffff,#1d2024);--ink:light-dark(#16181b,#e9e7e2);--mute:light-dark(#62666c,#9aa0a6);--line:light-dark(#d9d7d0,#30343a);--acc:#d6372b;--ok:#2b8a3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;display:grid;grid-template-columns:340px 1fr;overflow:hidden}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px}
+h1{font-size:21px;line-height:1.2;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+h2{font-size:15px;margin:18px 0 8px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.kpi div{border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.kpi b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mute)}
+.kpi .good b{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button.t{font:inherit;font-size:13px;min-height:36px;padding:6px 10px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.t[aria-pressed=false]{opacity:.42}
+button.t:focus-visible,.iss:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block;flex:none}
+#info{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:64px}
+#info b{display:block;font-size:14px}
+.iss{font-size:13px;border-left:3px solid var(--acc);padding:4px 0 4px 9px;margin:0 0 8px;cursor:pointer}
+.iss:hover{background:var(--bg)}
+.iss em{font-style:normal;color:var(--mute);display:block}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-size:14px;font-weight:600;padding:8px 0;min-height:36px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:4px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--ok);font-weight:600}
+main{position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mute);background:var(--panel);padding:4px 8px;border-radius:5px;border:1px solid var(--line)}
+.views{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.views button{background:var(--panel)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin:0 0 6px}
+#err{position:absolute;inset:auto 12px 50px 12px;color:var(--acc);font-size:13px}
+
+.qrow{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;width:100%;font:inherit;font-size:13px;text-align:left;background:transparent;color:var(--ink);border:1px solid transparent;border-bottom-color:var(--line);border-radius:0;padding:7px 6px;min-height:36px;cursor:pointer}
+.qrow:hover{background:var(--bg)}
+.qrow[aria-pressed=true]{background:var(--bg);border:1px solid var(--ink);border-radius:6px}
+.qrow:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.qrow .n{font-variant-numeric:tabular-nums;font-weight:600}
+.qtot{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:7px 6px}
+#qpsel{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:13px;background:var(--bg)}
+#qpsel h3{font-size:15px;margin:0 0 2px}
+#qpsel .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+#qpsel table{margin-top:6px}
+
+.rm{font-size:13px;font-weight:700;margin:12px 0 2px}
+.fx{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;font:inherit;font-size:13px;text-align:left;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:7px 4px;min-height:36px;cursor:pointer}
+.fx:hover{background:var(--bg)}.fx:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.fx span{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="mobile.css">
+<script>window.APP_MODE=true</script>
+<script src="mobile.js"></script>
+</head>
+<body>
+<aside>
+  <h1>Cấp nước và thiết bị villa</h1>
+  <p class="sub">Cập nhật 22/12/2026. Ống theo bản vẽ cấp nước PD-101…210 (Cap nuoc.dxf), thiết bị theo hợp đồng Mộc Home 27/10 và đơn hàng KB Home 22/10. Kết cấu, tường, trần lấy từ mô hình đã lưu.</p>
+  <div class="kpi">
+    <div><b id="kLen">…</b><span>m ống cấp nước</span></div>
+    <div><b id="kTb">…</b><span>thiết bị vệ sinh, bếp</span></div>
+    <div><b id="kOut">…</b><span>điểm chờ nước</span></div>
+    <div class="good an"><b>0</b><span>chỗ ống cấp cấn nhau</span></div>
+  </div>
+  <h2>Khu vực</h2><div class="row" id="floors"></div>
+  <h2>Hệ ống</h2><div class="row" id="systems"></div>
+  <h2>Hiển thị</h2><div class="row" id="layers"></div>
+  <label class="sub" style="display:block;margin-top:10px">Độ rõ kết cấu <input id="opk" type="range" min="0" max="1" step="0.05" value="0.2" style="width:100%;accent-color:#2f4858"></label>
+  <label class="sub" style="display:block;margin-top:6px">Độ rõ tường xây và trần <input id="op" type="range" min="0" max="1" step="0.02" value="0.14" style="width:100%;accent-color:#2f4858"></label>
+  <h2>Thông tin</h2>
+  <div id="info">Bấm vào ống, van, điểm chờ hoặc thiết bị để xem cỡ, cao độ, mã hàng.</div>
+  <h2>Cần kiểm tra (<span id="nIss">0</span>)</h2>
+  <div id="issues"></div>
+  <details open><summary>Thiết bị theo phòng</summary><div class="row" id="ffl"></div><div id="fixtures"></div></details>
+  <details><summary>Khối lượng ống</summary><p class="sub">Bấm một dòng để xem riêng loại ống đó.</p><div id="qp"></div></details>
+  <details><summary>Phụ kiện và van</summary><div id="qf"></div></details>
+  <p class="sub" style="margin-top:12px">Ống tính theo tim, chưa cộng hao hụt. Khi nhìn xa, ống được vẽ dày hơn cho dễ thấy; lại gần là đúng đường kính. Ø là đường kính ngoài PPR (Ø25 = DN20, Ø32 = DN25, Ø40 = DN32).</p>
+</aside>
+<main>
+  <canvas id="cv"></canvas>
+  <div class="views"><button class="t" id="v3d">3D</button><button class="t" id="vtop">Mặt bằng</button><button class="t" id="vfront">Mặt đứng</button></div>
+  <div class="hint">Kéo để xoay · cuộn để phóng · chuột phải để dời</div>
+  <div id="err"></div>
+</main>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/OrbitControls.js"></script>
+<script src="walls_core.js"></script>
+<script src="fixtures.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const FL=['N','T1','T2','T3','M','TR'],FLN={N:'Ngoài nhà, ngầm',T1:'Tầng 1',T2:'Tầng 2',T3:'Tầng 3',M:'Mái',TR:'Trục đứng'};
+const SYS={CW:['Nước lạnh','#1c7ed6'],HW:['Nước nóng','#e03131'],HWR:['Hồi nước nóng','#f08c00'],CB:['Cấp bồn mái','#0c8599'],TC:['Tưới cây, vòi rửa','#2f9e44'],HT:['Hạ tầng, hồ bơi','#7048e8'],VEN:['uPVC chờ bơm','#868e96']};
+const st={fl:new Set(FL),sys:new Set(Object.keys(SYS)),lay:{tb:true,ht:true,pk:true,da:true,kc:true,tx:true,tr:false,ct:false,cd:false}};
+const cv=$('cv'),errEl=$('err');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,0.05,500);
+const ctl=new THREE.OrbitControls(cam,cv); MOB.reg(cam, ctl, cv);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,0.95));const dl=new THREE.DirectionalLight(0xffffff,0.6);dl.position.set(20,40,15);scene.add(dl);
+const V=(x,y,z)=>new THREE.Vector3(x/1000,z/1000,-y/1000);
+function theme(){const d=document.documentElement.dataset.theme,dark=d==='dark'||(d!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);scene.background=new THREE.Color(dark?0x15171a:0xf4f3ef);}
+theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/Math.max(h,1);cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(cv);
+const groups={},pick=[];
+const grp=k=>groups[k]||(groups[k]=Object.assign(new THREE.Group(),{name:k}),scene.add(groups[k]),groups[k]);
+let M,A_,C_,D,F,DB,CT,hl=null,sel=null;
+/* nhóm: p ống, f phụ kiện, b thiết bị vệ sinh/bếp, s thiết bị hệ thống, d đá bếp, k kết cấu, w tường, c trần, t thoát nước đã lưu, u thoát nước dời thử */
+function apply(){for(const k in groups){const [kd,fl,s]=k.split(':');const L=st.lay;let v=st.fl.has(fl);
+  if(kd==='p'||kd==='f')v=v&&st.sys.has(s);
+  const m={f:L.pk,b:L.tb,s:L.ht,d:L.da,k:L.kc,w:L.tx,c:L.tr,t:L.ct,u:L.cd};if(kd in m)v=v&&m[kd];if(kd==='x')v=false;
+  if('kwc'.includes(kd)&&fl==='T1')v=v||(m[kd]&&st.fl.has('N')&&!st.fl.has('T1')&&false);
+  groups[k].visible=v;}}
+function toggles(id,items,cb){const el=$(id);el.innerHTML=items.map(([k,l,c,on])=>`<button class="t" data-k="${k}" aria-pressed="${on!==false}">${c?`<i class="sw" style="background:${c}"></i>`:''}${esc(l)}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);cb(b.dataset.k,on);apply();});}
+const setT=S=>(k,on)=>on?S.add(k):S.delete(k);
+toggles('floors',FL.map(f=>[f,FLN[f]]),setT(st.fl));
+toggles('systems',Object.entries(SYS).map(([k,[l,c]])=>[k,l,c]),setT(st.sys));
+toggles('layers',[['tb','Thiết bị vệ sinh, bếp'],['ht','Bồn, bơm, NLMT'],['pk','Phụ kiện, van'],['da','Đá bếp, bàn lavabo'],['kc','Kết cấu'],['tx','Tường xây'],['tr','Trần','',false],['ct','Thoát nước (bản đã lưu)','#8d5524',false],['cd','Thoát nước T2, T3 dời +1,5 m (thử)','#b197fc',false]],(k,on)=>{st.lay[k]=on;});
+const edgeColor=0;
+const mm=v=>v/1000;let ctxOp=.2;const ctxMats=[];
+function gmat(color,base){const m=new THREE.MeshLambertMaterial({color,transparent:true,opacity:base*ctxOp/.35,depthWrite:false,side:THREE.DoubleSide});m.userData.base=base;ctxMats.push(m);return m;}
+const edgeMat=new THREE.LineBasicMaterial({color:0x3a3c40,transparent:true,opacity:.07,depthWrite:false});edgeMat.userData.base=.07;ctxMats.push(edgeMat);
+const matCache={};function mat(color,opacity){const k=color+'_'+(opacity||1);return matCache[k]||(matCache[k]=gmat(color,.22*(opacity||1)));}
+function shape(pts){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(mm(p[0]),mm(p[1])):s.moveTo(mm(p[0]),mm(p[1])));return s;}
+function extrude(pts,holes,z0,h,material){const s=shape(pts);(holes||[]).forEach(hh=>s.holes.push(shape(hh)));const g=new THREE.ExtrudeGeometry(s,{depth:mm(h),bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,material);m.position.y=mm(z0);m.renderOrder=-1;return m;}
+function addEdges(mesh){const l=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,30),edgeMat);mesh.add(l);}
+const FLmap=f=>({TUM:'M',GIUA:'T1',CT:'T1'}[f]||f);
+function cgrp(f,kind){const k=({slab:'k',beam:'k',col:'k',stair:'k',wall:'w',ceil:'c'}[kind]||'x')+':'+FLmap(f);return grp(k);}
+function label(){return new THREE.Object3D();}
+function structure(){
+  const conc=kmat(0x7d8a99,.75);
+  M.slabs.forEach(s=>{const m=extrude(s.outer,s.holes,s.top-s.t,s.t,kmat(0xa9b4c0,.42));kEdges(m);cgrp(s.floor,'slab').add(m);});
+  const box=new THREE.BoxGeometry(1,1,1);const beamEdges=new THREE.EdgesGeometry(box);
+  M.beams.forEach(b=>{const a=V(b.p[0],b.p[1],0),c=V(b.q[0],b.q[1],0);const m=new THREE.Mesh(box,conc);m.position.set((a.x+c.x)/2,(b.top-b.h/2)/1000,(a.z+c.z)/2);m.rotation.y=-Math.atan2(c.z-a.z,c.x-a.x);m.scale.set(a.distanceTo(c),b.h/1000,b.b/1000);m.renderOrder=-1;m.add(new THREE.LineSegments(beamEdges,kEdge));cgrp(b.floor,'beam').add(m);});
+  M.columns.forEach(c=>{const f=c.z1<=5300?'T1':c.z1<=9100?'T2':c.z1<=12900?'T3':'M';const m=extrude(c.pts,[],c.z0,c.z1-c.z0,kmat(0x5f6b78,.8));kEdges(m);cgrp(f,'col').add(m);});
+  (M.stairs||[]).forEach(s=>cgrp(s.st&&s.st.includes('2')?'T2':'T1','stair').add(extrude(s.poly,[],s.bot,s.top-s.bot,kmat(0xb5651d,.45))));
+  if(typeof archWalls==='function'&&A_){try{
+    const AW=archWalls(M,A_);const WC={dam:0xc69c72,san:0xd8bf98,cua:0xe58a3a,bau:0xa98463,h1700:0xa98463};
+    AW.pieces.forEach(p=>{const m=extrude(p.poly,[],p.zb,p.zt-p.zb,mat(WC[p.m]||0xc69c72,1));addEdges(m);cgrp(p.f,'wall').add(m);});
+    if(C_&&typeof archCeil==='function'){const CE=archCeil(M,C_,AW);
+      const CC={CL1:0xf1efe9,CL2:0xcfe3ec,CL3:0xbfc2c4,CL4:0xb98a5c,CL5:0xeadcc4,CL6:0xf6e7b0};
+      renderCeil(CE,{extrude,mat:(c,o)=>gmat(c,.18*(o||1)),addEdges,grp:(f,k)=>cgrp(f,k),mm,label,ceilMeshes:[],CCOL:CC,CNAME:{}});}
+  }catch(e){errEl.textContent='Tường/trần: '+e.message;}}
+}
+function setOp(v){ctxOp=v;ctxMats.forEach(m=>{m.opacity=m.userData.base*v/.35;m.visible=v>0.01;});}
+let kOp=.6;const kMats=[];
+function kmat(color,base){const m=new THREE.MeshLambertMaterial({color,transparent:true,opacity:Math.min(1,base*kOp),depthWrite:false,side:THREE.DoubleSide});m.userData.base=base;kMats.push(m);return m;}
+const kEdge=new THREE.LineBasicMaterial({color:0x1f2328,transparent:true,opacity:.55*kOp,depthWrite:false});kEdge.userData.base=.55;kMats.push(kEdge);
+function kEdges(mesh){mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,25),kEdge));}
+function setKOp(v){kOp=v;kMats.forEach(m=>{m.opacity=Math.min(1,m.userData.base*v);m.visible=v>0.01;});}
+
+const UP=new THREE.Vector3(0,1,0),cyl=new THREE.CylinderGeometry(1,1,1,16,1,false),sph=new THREE.SphereGeometry(1,14,10);
+function inst(geo,list,color,set,kind,opt){const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial(Object.assign({color,roughness:.5},opt||{})),list.length);const o=new THREE.Object3D();
+  list.forEach((q,i)=>{set(o,q);o.updateMatrix();m.setMatrixAt(i,o.matrix);});m.userData={kind,list};if(kind)pick.push(m);return m;}
+function along(o,a,b,r){const d=b.clone().sub(a),L=Math.max(d.length(),1e-4);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(UP,d.multiplyScalar(1/L));o.scale.set(r,L,r);}
+const thick=[];
+const by=(a,f)=>a.reduce((m,x)=>{const k=f(x);(m[k]=m[k]||[]).push(x);return m;},{});
+const dk=(c,f)=>new THREE.Color(c).multiplyScalar(f);
+function pipes(){
+  for(const [k,L] of Object.entries(by(D.pipes,p=>p[0]+':'+p[1]))){const s=k.split(':')[1];
+    grp('p:'+k).add(inst(cyl,L,SYS[s][1],(o,p)=>along(o,V(p[4],p[5],p[6]),V(p[7],p[8],p[9]),p[2]/2000),'pipe'));const pm=grp('p:'+k).children[0];thick.push([pm,L]);}
+  for(const [k,L] of Object.entries(by(D.fits,f=>f[0]+':'+f[1]))){const s=k.split(':')[1],g=grp('f:'+k),c=dk(SYS[s][1],.72);
+    g.add(inst(sph,L,c,(o,f)=>{o.position.copy(V(f[5],f[6],f[7]));const r=f[3]/2000*(f[2]==='OUT'?1.7:1.36);o.scale.set(r,r,r);},'fit'));
+    const arms=[];L.forEach(f=>f[8].forEach((d,i)=>arms.push([f,d,(f[10]||[])[i]||f[3]])));
+    const g2=inst(cyl,arms,c,(o,[f,d,s_])=>{const a=V(f[5],f[6],f[7]),b=a.clone().addScaledVector(new THREE.Vector3(d[0],d[2],-d[1]),(f[3]*.55+s_*.75)/1000);along(o,a,b,s_/2000*1.36);},'arm');g.add(g2);
+    const cap=L.filter(f=>f[2]==='CAP');if(cap.length)g.add(inst(cyl,cap,0x343a40,(o,f)=>{const a=V(f[5],f[6],f[7]),d=f[8][0];along(o,a,a.clone().addScaledVector(new THREE.Vector3(-d[0],-d[2],d[1]),f[3]*.9/1000),f[3]/2000*1.5);},'fit'));
+    const ot=L.filter(f=>f[2]==='OUT');if(ot.length)g.add(inst(cyl,ot,0xd4a017,(o,f)=>{const a=V(f[5],f[6],f[7]),d=f[8][0];along(o,a,a.clone().addScaledVector(new THREE.Vector3(-d[0],-d[2],d[1]),.012),f[3]/2000*1.45);},'fit',{metalness:.2}));}
+  for(const [k,L] of Object.entries(by(D.vals,v=>v[0]+':'+v[1]))){const g=grp('f:'+k);
+    const ax=v=>new THREE.Vector3(v[6][0],v[6][2],-v[6][1]).normalize();
+    const side=v=>Math.abs(v[6][2])>.5?new THREE.Vector3(1,0,0):UP;
+    g.add(inst(cyl,L,0xc9ced6,(o,v)=>{const a=V(v[3],v[4],v[5]),d=ax(v),h=v[2]*1.3/1000;along(o,a.clone().addScaledVector(d,-h),a.clone().addScaledVector(d,h),v[2]/2000*1.65);},'val',{metalness:.15,roughness:.3}));
+    g.add(inst(cyl,L,0xc9ced6,(o,v)=>{const a=V(v[3],v[4],v[5]);along(o,a,a.clone().addScaledVector(side(v),v[2]*1.9/1000),v[2]/2000*.6);},null,{metalness:.15,roughness:.3}));
+    g.add(inst(cyl,L,0xc92a2a,(o,v)=>{const a=V(v[3],v[4],v[5]).addScaledVector(side(v),v[2]*1.9/1000);along(o,a,a.clone().addScaledVector(side(v),.009),v[2]/2000*1.7);},null));}
+}
+/* nhìn xa thì vẽ ống dày hơn cho dễ thấy; lại gần trở về đúng đường kính */
+let lastD=0;const _o=new THREE.Object3D();
+function thicken(){const d=cam.position.distanceTo(ctl.target);if(Math.abs(d-lastD)<lastD*.08)return;lastD=d;const mn=Math.min(.06,d*.00105);
+  thick.forEach(([m,L])=>{L.forEach((p,i)=>{along(_o,V(p[4],p[5],p[6]),V(p[7],p[8],p[9]),Math.max(p[2]/2000,mn));_o.updateMatrix();m.setMatrixAt(i,_o.matrix);});m.instanceMatrix.needsUpdate=true;});}
+const objs=[];
+function fixtures(){F.forEach((f,i)=>{const g=FX.build(THREE,f);g.position.copy(V(f.p[0],f.p[1],f.p[2]));g.rotation.y=Math.atan2(f.n[0],-f.n[1]);g.userData={kind:'fx',i};objs[i]=g;
+    g.traverse(o=>{if(o.isMesh){o.userData={kind:'fx',i};pick.push(o);}});
+    const sysq=f.room==='Hệ thống cấp nước';grp((sysq?'s:':'b:')+f.fl).add(g);
+    if((f.t==='basin'||f.t==='basin2')&&f.ref){const m=new THREE.Mesh(new THREE.BoxGeometry(.8,.03,.6),new THREE.MeshStandardMaterial({color:0xd8cdbb,roughness:.6,transparent:true,opacity:.75}));
+      m.position.copy(V(f.tp[0]+f.n[0]*300,f.tp[1]+f.n[1]*300,f.p[2]-15));m.rotation.y=g.rotation.y;grp('d:'+f.fl).add(m);}});
+  D.out.filter(o=>o[3]==='tap').forEach(o=>{const g=FX.build(THREE,{t:'tap'});g.position.copy(V(o[4],o[5],o[6]));grp('s:'+o[0]).add(g);});
+  DB.forEach(e=>{const s=shape(e.p),h=(e.z1-e.z0)/1000;const q=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});q.rotateX(-Math.PI/2);const m=new THREE.Mesh(q,new THREE.MeshStandardMaterial({color:0xd8cdbb,roughness:.6,transparent:true,opacity:.75}));m.position.y=e.z0/1000;grp('d:T1').add(m);});}
+function drains(){const cc={SP:0x8d5524,WP:0x5c940d,VP:0xc2255c,RP:0x4263eb};
+  for(const [k,L] of Object.entries(by(CT.pipes,p=>p[0]+':'+p[1]))){const [fl,s]=k.split(':');grp('t:'+fl+':'+s).add(inst(cyl,L,cc[s],(o,p)=>along(o,V(p[4],p[5],p[6]),V(p[7],p[8],p[9]),p[2]/2000),null,{transparent:true,opacity:.6}));}
+  const L=CT.pipes.filter(p=>(p[0]==='T2'||p[0]==='T3')&&p[1]!=='RP'&&!(p[3]==='S'||Math.abs(p[9]-p[6])>1500));
+  for(const [fl,l] of Object.entries(by(L,p=>p[0])))grp('u:'+fl).add(inst(cyl,l,0xb197fc,(o,p)=>along(o,V(p[4],p[5]+1500,p[6]),V(p[7],p[8]+1500,p[9]),p[2]/2000),null,{transparent:true,opacity:.7}));}
+const mz=z=>(z>=0?'+':'−')+(Math.abs(z)/1000).toFixed(3);
+const KO={lav:'vòi lavabo',sho:'sen tắm',sink:'chậu bếp',cho:'điểm chờ',ml:'máy rửa chén / lọc nước (chờ)',wm:'máy giặt',wc:'bồn cầu và vòi xịt',tub:'bồn tắm',tap:'vòi rửa sân'};
+function info(k,q){const el=$('info');
+  if(k==='pipe')el.innerHTML=`<b>${esc(SYS[q[1]][0])}, ${q[1]==='VEN'?'uPVC':'PPR'} Ø${q[2]}</b>${esc(FLN[q[0]])} · ${q[3]==='V'?'ống đứng':'ống ngang'}<br>Dài ${(q[10]/1000).toFixed(2)} m · tim ống ${q[6]===q[9]?mz(q[6]):mz(q[6])+' → '+mz(q[9])}`;
+  if(k==='fit')el.innerHTML=`<b>${esc(q[9])} Ø${q[3]}${q[4]&&q[4]!==q[3]?'/'+q[4]:''}</b>${esc(SYS[q[1]][0])} · ${esc(FLN[q[0]])}<br>Tim ${mz(q[7])}`+(q[2]==='OUT'?(()=>{const o=D.out.find(o=>Math.hypot(o[4]-q[5],o[5]-q[6])<15&&o[1]===q[1]);const fl={T1:800,T2:5300,T3:9100}[q[0]];return o?`<br>Cấp cho ${esc(KO[o[3]])}${fl?' · cao FFL '+(q[7]-fl>=0?'+':'')+(q[7]-fl)+' mm':''}`:'';})():'');
+  if(k==='val')el.innerHTML=`<b>${esc(q[7])} Ø${q[2]}</b>${esc(SYS[q[1]][0])} · ${esc(FLN[q[0]])}<br>Tim ${mz(q[5])}`;
+  if(k==='fx')el.innerHTML=`<b>${esc(q.name)}</b>${esc(q.code)}<br>${esc(q.room)} · ${esc(FLN[q.fl])}${q.nospec?'<br><span style="color:var(--acc)">Chưa có trong đơn hàng</span>':''}`;}
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+cv.addEventListener('pointerdown',e=>down = MOB.tap(e));
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>MOB.slop(e))return;const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+  const vis=pick.filter(m=>{let p=m;while(p){if(!p.visible)return false;p=p.parent;}return true;});const h=ray.intersectObjects(vis,false)[0];if(!h)return;const u=h.object.userData;
+  if(u.kind==='fx')info('fx',F[u.i]);else if(u.kind==='arm')info('fit',u.list[h.instanceId][0]);else info(u.kind,u.list[h.instanceId]);});
+function fly(p,d=5,dir){const t=V(...p);ctl.target.copy(t);cam.position.copy(t).add(dir?dir.multiplyScalar(d):new THREE.Vector3(d*.6,d*.7,d*.7));
+  if(hl)scene.remove(hl);hl=new THREE.Mesh(new THREE.SphereGeometry(.16,16,10),new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:.5,depthTest:false}));hl.position.copy(t);scene.add(hl);}
+function view(k){const c=new THREE.Vector3(0,6,-11);ctl.target.copy(c);if(hl){scene.remove(hl);hl=null;}
+  if(k==='top')cam.position.set(0,58,-10.98);else if(k==='front')cam.position.set(0,6,32);else cam.position.set(-26,26,20);MOB.fit(k==='top');}
+$('v3d').onclick=()=>view('3d');$('vtop').onclick=()=>view('top');$('vfront').onclick=()=>view('front');
+const n1=v=>v.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1});
+let qSel=null,qM=[];const old=new Map();
+function qClear(){qM.forEach(m=>{m.parent.remove(m);pick.splice(pick.indexOf(m),1);});qM=[];old.forEach((v,m)=>{m.transparent=v[0];m.opacity=v[1];m.needsUpdate=true;});old.clear();qSel=null;}
+function qPanel(){const o=['CW','HW','HWR','CB','TC','HT','VEN'];const L=Object.entries(D.qpf).map(([k,b])=>{const [s,d]=k.split('|');return{k,s,d:+d,b,m:Object.values(b).reduce((x,y)=>x+y,0)};}).sort((a,b)=>o.indexOf(a.s)-o.indexOf(b.s)||b.d-a.d);
+  $('qp').innerHTML=L.map(o=>`<button class="qrow" data-k="${o.k}" aria-pressed="${qSel===o.k}"><span class="sw" style="background:${SYS[o.s][1]}"></span><span>${esc(SYS[o.s][0])} <b>Ø${o.d}</b>${qSel===o.k?'<br><span style="color:var(--mute)">'+FL.filter(f=>o.b[f]).map(f=>FLN[f]+' '+n1(o.b[f])+' m').join(' · ')+'</span>':''}</span><span class="n">${n1(o.m)} m</span></button>`).join('')+`<div class="qtot"><span>Cộng</span><span>${n1(L.reduce((a,b)=>a+b.m,0))} m</span></div>`;
+  $('kLen').textContent=Math.round(L.reduce((a,b)=>a+b.m,0)).toLocaleString('vi-VN');}
+$('qp').addEventListener('click',e=>{const b=e.target.closest('.qrow');if(!b)return;const k=b.dataset.k,same=k===qSel;qClear();
+  if(!same){qSel=k;const [s,d]=k.split('|');for(const g in groups)if(/^[pf]:/.test(g))groups[g].traverse(o=>{if(o.isMesh&&!old.has(o.material)){old.set(o.material,[o.material.transparent,o.material.opacity]);o.material.transparent=true;o.material.opacity=.06;o.material.needsUpdate=true;}});
+    for(const [fl,l] of Object.entries(by(D.pipes.filter(p=>p[1]===s&&p[2]===+d),p=>p[0]))){const m=inst(cyl,l,SYS[s][1],(o,p)=>along(o,V(p[4],p[5],p[6]),V(p[7],p[8],p[9]),p[2]/2000*1.05),'pipe',{emissive:SYS[s][1],emissiveIntensity:.35});grp('p:'+fl+':'+s).add(m);qM.push(m);}}
+  qPanel();apply();});
+let ff='T1';
+function fPanel(){const nt=F.map((f,i)=>[f,i]).filter(([f])=>f.fl===ff);$('ffl').innerHTML=['T1','T2','T3','M','N'].map(k=>`<button class="t" data-k="${k}" aria-pressed="${k===ff}">${FLN[k]}</button>`).join('');
+  $('fixtures').innerHTML=Object.entries(by(nt,([f])=>f.room)).map(([r,L])=>`<p class="rm">${esc(r)}</p>`+L.map(([f,i])=>`<button class="fx" data-i="${i}">${esc(f.name)}<span>${esc(f.code==='THEO BẢN VẼ'?'':f.code)}</span></button>`).join('')).join('');}
+$('ffl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ff=b.dataset.k;fPanel();}});
+$('fixtures').addEventListener('click',e=>{const b=e.target.closest('.fx');if(!b)return;const f=F[+b.dataset.i];info('fx',f);const big=f.room==='Hệ thống cấp nước';fly([f.p[0],f.p[1],f.p[2]+(big?500:200)],big?6:2.6,new THREE.Vector3(f.n[0]*.8+.25,.6,-f.n[1]*.8+.05).normalize());});
+function panel(){$('kTb').textContent=F.filter(f=>f.room!=='Hệ thống cấp nước').length;$('kOut').textContent=D.out.length;$('nIss').textContent=D.iss.length;
+  const G=by(D.iss.map((s,i)=>[s,i]),([s])=>s.t);
+  $('issues').innerHTML=Object.entries(G).map(([t,L],j)=>`<details${j<1?' open':''}><summary>${esc(t)} (${L.length})</summary>`+L.map(([s,i])=>`<div class="iss" tabindex="0" role="button" data-i="${i}">${esc(s.d)}<em>${esc(FLN[s.fl])}</em></div>`).join('')+'</details>').join('');
+  const go=e=>{const d=e.target.closest('.iss');if(!d||(e.key&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const s=D.iss[+d.dataset.i];fly(s.p,3.5);};
+  $('issues').addEventListener('click',go);$('issues').addEventListener('keydown',go);
+  $('qf').innerHTML='<table><tr><th>Loại</th><th>Cỡ</th><th class="n">cái</th></tr>'+Object.entries(D.qf).map(([k,v])=>{const [a,b]=k.split('|');return `<tr><td>${esc(a)}</td><td>${esc(b)}</td><td class="n">${v}</td></tr>`;}).join('')+'</table>';
+  qPanel();fPanel();}
+view('3d');
+const J=f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json();});
+Promise.all(['cap3d.json','tbvs.json','model.json','arch.json','ceil.json','dabep.json','ctn3d.json'].map(J)).then(a=>{[D,F,M,A_,C_,DB,CT]=a;structure();setKOp(.2);setOp(.14);pipes();fixtures();drains();panel();apply();
+  $('op').addEventListener('input',e=>setOp(+e.target.value));$('opk').addEventListener('input',e=>setKOp(+e.target.value));window.__ready=true;}).catch(e=>{errEl.textContent='Không đọc được dữ liệu mô hình: '+e.message;});
+window.__cap={fly,view,cam,ctl,st,apply,groups,render:()=>{ctl.update();thicken();R.render(scene,cam);},THREE};
+(function loop(){if(!window.__stop){ctl.update();thicken();R.render(scene,cam);}requestAnimationFrame(loop);})();
+}
+</script>
+</body>
+</html>

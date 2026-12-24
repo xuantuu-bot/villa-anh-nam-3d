@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phối cảnh Villa anh Nam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<script>try{const t=parent!==window&&parent.document.documentElement.dataset.theme;if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<style>
+/* VOICE: trình bày phối cảnh kiến trúc – gọn, sang, để hình nói
+   IDEA: tờ phối cảnh của văn phòng kiến trúc – ảnh lớn tràn màn hình, khung tên nhỏ ở góc
+   PICTURE: khối nhà 3D thật từ mô hình, vật liệu hiện đại, nắng chiều đổ bóng
+   COLOUR and TYPE: trắng vữa, gỗ ấm, khung nhôm than chì, kính xanh xám; Be Vietnam Pro
+   LAYOUT: canvas toàn màn hình; khung tên trái trên, góc nhìn dưới, chế độ sáng phải trên */
+:root{color-scheme:light dark;--ink:#f7f4ee;--glass:rgba(20,22,26,.58);--line:rgba(255,255,255,.18);--acc:#d9a066}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd8de;font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink)}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.card{position:fixed;left:16px;top:16px;max-width:330px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h1{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:700;text-wrap:balance}
+.card p{margin:0;font-size:13px;color:#ddd8cf}
+.mat{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:#e9e4da}
+.mat i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.35)}
+.bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px;max-width:calc(100vw - 24px)}
+.mode{position:fixed;right:16px;top:16px;display:flex;gap:6px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:0;border-radius:999px;min-height:36px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:#f7f4ee;color:#16181b}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.note{position:fixed;right:16px;bottom:16px;font-size:12px;color:#2a2d31;background:rgba(255,255,255,.7);border-radius:8px;padding:4px 8px;max-width:260px}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:15px;color:#2a2d31;pointer-events:none}
+.more{display:none}
+@media(max-width:760px),(max-height:500px) and (pointer:coarse){
+.card{left:12px;right:12px;top:12px;max-width:none;padding:4px 6px 4px 14px;display:grid;grid-template-columns:1fr auto;align-items:center}
+.card h1{font-size:16px;margin:0}.card p,.card .mat{display:none}
+.more{display:block;min-height:44px;font-size:15px;font-weight:600;color:var(--acc)}
+.card.open p,.card.open .mat{display:flex;grid-column:1/-1;font-size:14px;padding:0 8px 8px 0;margin:0}
+.bar{left:0;right:0;bottom:0;transform:none;max-width:none;border-radius:0;border-width:1px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bar button{white-space:normal;font-size:14px;line-height:1.2;min-height:52px;padding:4px;border-radius:12px;font-weight:600}
+.mode{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom))}
+.mode button{min-height:44px;font-size:15px}
+.note{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="load">Đang dựng phối cảnh…</div>
+<div class="card">
+  <h1>Villa anh Nam – phối cảnh hiện đại</h1>
+  <button class="more" aria-expanded="false">Ghi chú</button>
+  <p>Hình khối, cao độ sàn và các ô cửa lấy từ mô hình kết cấu + tường xây + khung cửa mặt đứng. Vật liệu, sân vườn là đề xuất ý tưởng.</p>
+  <div class="mat">
+    <span><i style="background:#f2efe8"></i>Sơn trắng ngà</span>
+    <span><i style="background:#9a6a43"></i>Ốp gỗ lam</span>
+    <span><i style="background:#2b2d30"></i>Nhôm than chì</span>
+    <span><i style="background:#6f8c99"></i>Kính xanh xám</span>
+    <span><i style="background:#45474b"></i>Đá xám chân nhà</span>
+  </div>
+</div>
+<div class="mode" role="group" aria-label="Ánh sáng">
+  <button data-m="day" aria-pressed="true">Ban ngày</button>
+  <button data-m="dusk" aria-pressed="false">Hoàng hôn</button>
+</div>
+<div class="bar" role="group" aria-label="Góc nhìn">
+  <button data-v="front34" aria-pressed="true">Mặt tiền 3/4</button>
+  <button data-v="front" aria-pressed="false">Chính diện</button>
+  <button data-v="side" aria-pressed="false">Mặt hông</button>
+  <button data-v="rear" aria-pressed="false">Mặt sau</button>
+  <button data-v="air" aria-pressed="false">Chim bay</button>
+</div>
+<div class="note">Kéo để xoay · cuộn để phóng to · chuột phải để dời</div>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/OrbitControls.js"></script>
+<script src="../lib/RoomEnvironment.js"></script>
+<script src="walls_core.js"></script>
+<script src="scene.js"></script>
+<script>
+document.querySelector('.more').addEventListener('click', e => { const on = e.target.closest('.card').classList.toggle('open'); e.target.setAttribute('aria-expanded', on); e.target.textContent = on ? 'Ẩn' : 'Ghi chú'; });
+</script>
+</body>
+</html>
