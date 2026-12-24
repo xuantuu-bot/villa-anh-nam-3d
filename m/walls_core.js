@@ -222,12 +222,16 @@ function archCeil(M, C, AW){
   const loc = (x, y) => '(' + (x/1000).toFixed(1) + '; ' + (y/1000).toFixed(1) + ') m';
   const lvTxt = z => '+' + (z/1000).toFixed(2) + ' m';
   // cao độ trần tại điểm (kể cả trần dốc)
-  function hProf(r, x, y){
+  // khoảng cách từ điểm tới mép ô
+  const cachMep = (r, x, y) => { let d = 1e9; r.poly.forEach((a, i) => { const b = r.poly[(i+1) % r.poly.length], dx = b[0]-a[0], dy = b[1]-a[1], L2 = dx*dx + dy*dy || 1, t = Math.max(0, Math.min(1, ((x-a[0])*dx + (y-a[1])*dy)/L2)); d = Math.min(d, Math.hypot(x - a[0] - t*dx, y - a[1] - t*dy)); }); return d; };
+  // khung = true: mặt trần chính, bỏ qua gờ hắt đèn (để đặt khung xương)
+  function hProf(r, x, y, khung){
+    if(r.sec){ const c = r.sec, d = cachMep(r, x, y); if(!khung || d < c.dinh[0]) for(const [d0, z0, d1, z1] of c.day) if(d >= d0 && d < d1) return c.base + z0 + (z1 - z0)*(d - d0)/(d1 - d0); return r.zc; }
     if(r.gridF){ const g = r.gridF; return g.tiles.some(t => pip(x, y, t)) ? g.wood : g.bot; }
     if(r.terrace){ const t = r.terrace; const k = 1 + t.rings.filter(q => pip(x, y, q)).length; return t.base + t.rise * k / 3; }
     if(r.cove){ const c = r.cove; let d = 1e9; r.poly.forEach((a, i) => { const b = r.poly[(i+1) % r.poly.length], dx = b[0]-a[0], dy = b[1]-a[1], L2 = dx*dx + dy*dy || 1, t = Math.max(0, Math.min(1, ((x-a[0])*dx + (y-a[1])*dy)/L2)); d = Math.min(d, Math.hypot(x - a[0] - t*dx, y - a[1] - t*dy)); }); return d >= c.w ? r.zc : c.base + (r.zc - c.base) * (1 - Math.cos(Math.PI/2 * d / c.w)); }
     const p = r.prof, rise = p.crown - p.base;
-    if(p.box && pip(x, y, p.box)) return p.boxBot;
+    if(p.box && !khung && pip(x, y, p.box)){ const s = x*p.u[0] + y*p.u[1], e = Math.abs(s - (p.s0 + p.s1)/2), [a, b] = p.hop; return p.base + (e <= a[0] ? a[1] : a[1] + (b[1]-a[1])*(e-a[0])/(b[0]-a[0])); }
     if(p.type === 'dome'){
       const d = p.R - Math.hypot(x - p.cx, y - p.cy), w = 350;
       if(d <= 0) return p.base;
@@ -235,11 +239,12 @@ function archCeil(M, C, AW){
     }
     const s = x*p.u[0] + y*p.u[1], span = p.s1 - p.s0, d = Math.min(s - p.s0, p.s1 - s);
     if(d <= 0) return p.base;
-    if(p.type === 'gable') return p.base + rise * Math.min(1, d / (span/2));
-    const leg = Math.min(91, rise * .2), dc = span/2 - span * 323/3100;
-    return p.base + leg + (rise - leg) * Math.sin(Math.PI/2 * Math.min(1, d / dc));
+    if(p.go && d < p.go && !khung) return p.base;
+    if(p.type === 'gable') return p.chan ? p.base + p.chan + (rise - p.chan) * d/(span/2) : p.base + rise * Math.min(1, (d + 20)/(span/2 - p.vai + 20));
+    const sag = rise - p.chan, R = (span*span/4 + sag*sag)/(2*sag); // vòm cung tròn
+    return p.crown - R + Math.sqrt(Math.max(0, R*R - (span/2 - d)*(span/2 - d)));
   }
-  function hAt(r, x, y){ return (r.prof || r.gridF || r.terrace || r.cove) ? hProf(r, x, y) : r.zc; }
+  function hAt(r, x, y){ return (r.sec || r.prof || r.gridF || r.terrace || r.cove) ? hProf(r, x, y) : r.zc; }
   function regionAt(F, x, y){ let best = null; Object.values(byF[F] || {}).forEach(r => { if(pip(x, y, r.poly) && (!best || r.a < best.a)) best = r; }); return best && best.absorbed != null ? byF[F][best.absorbed] : best; }
   function ceilAt(F, x, y){ const r = regionAt(F, x, y); return r && !r.void && r.zc != null ? r : null; }
   const surfaces = [], bands = [], strips = [], issues = [], marks = C.marks || [];
@@ -252,13 +257,12 @@ function archCeil(M, C, AW){
     if(r.gridF){
       const g = r.gridF, P = g.frame;
       P.forEach((a, i) => { const b = P[(i+1) % P.length]; const zs = [.1, .5, .9].map(t => AW.above(r.f, a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t)).filter(Boolean).map(q => q.z); const top = zs.length ? Math.min(...zs) : g.wood + 300; band(r.f, a, b, g.base, g.base, top, top, 'Mặt dựng thạch cao lên trần BT (' + g.c + ')'); });
-      g.tiles.forEach(T => T.forEach((a, i) => band(r.f, a, T[(i+1) % T.length], g.bot, g.bot, g.wood, g.wood, 'Dầm gỗ giữa các tấm (' + g.c + ')')));
     }
     if(r.terrace){
       const t = r.terrace;
       [r.poly].concat(t.rings).forEach((Q, k) => Q.forEach((a, i) => { const z0 = k === 0 ? t.base : t.base + t.rise * k/3, z1 = t.base + t.rise * (k+1)/3; band(r.f, a, Q[(i+1) % Q.length], z0, z0, z1, z1, 'Bậc trần (' + t.c + ')'); }));
     }
-    if(!r.prof && !r.gridF && !r.terrace && !r.cove && p && !p.void && p.zc != null && Math.abs(p.zc - r.zc) > 5){
+    if(!r.sec && !r.day && !r.prof && !r.gridF && !r.terrace && !r.cove && p && !p.void && p.zc != null && Math.abs(p.zc - r.zc) > 5){
       const z0 = Math.min(p.zc, r.zc), z1 = Math.max(p.zc, r.zc);
       r.poly.forEach((a, i) => band(r.f, a, r.poly[(i+1) % r.poly.length], z0, z0, z1, z1, 'Giật cấp trần'));
     }
@@ -314,7 +318,7 @@ function archCeil(M, C, AW){
       return false;
     });
   });
-  return {surfaces, bands, strips, marks, issues, hAt, hProf, det: C.det || {}};
+  return {surfaces, bands, strips, marks, issues, hAt, hProf, kids: r => r.kids.filter(k => k.absorbed == null), det: C.det || {}};
 }
 // ---- vẽ trần (cần THREE) ----
 function renderCeil(CE, K){
@@ -330,8 +334,24 @@ function renderCeil(CE, K){
     if(r.gridF){
       const g = r.gridF;
       ud.rows = [['Kiểu', CE.det[g.c] || g.c], ['Trần thạch cao quanh ô', lv(g.base)], ['Mặt trần gỗ', lv(g.wood)], ['Đáy dầm gỗ', lv(g.bot)], ['Số tấm', g.tiles.length]].concat(ud.rows.slice(1));
+      if(g.nan){ // nan lam dưới ván
+        const q = g.nan, U = q.u, N = [-U[1], U[0]], tr = (p, v) => p[0]*v[0] + p[1]*v[1], pos = [];
+        g.tiles.forEach(T => { const A = T.map(p => tr(p, U)), B = T.map(p => tr(p, N)), a0 = Math.min(...A), a1 = Math.max(...A), b0 = Math.min(...B) + 2, b1 = Math.max(...B) - 2, n = Math.floor((a1 - a0)/q.buoc), le = (a1 - a0 - n*q.buoc)/2 + (q.buoc - q.rong)/2, z1 = g.wood, z0 = z1 - q.cao, D = (a, b, z) => [mm(U[0]*a + N[0]*b), mm(z), -mm(U[1]*a + N[1]*b)];
+          for(let i = 0; i < n; i++){ const s = a0 + le + i*q.buoc, e = s + q.rong; [[[s,b0,z0],[e,b0,z0],[e,b1,z0],[s,b1,z0]], [[s,b0,z1],[s,b0,z0],[s,b1,z0],[s,b1,z1]], [[e,b0,z0],[e,b0,z1],[e,b1,z1],[e,b1,z0]], [[s,b0,z0],[s,b0,z1],[e,b0,z1],[e,b0,z0]], [[s,b1,z0],[e,b1,z0],[e,b1,z1],[s,b1,z1]]].forEach(f => [0,1,2,0,2,3].forEach(k => pos.push(...D(...f[k])))); } });
+        const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.computeVertexNormals(); const nm = new THREE.Mesh(gg, mat(0xa67647, .95)); nm.userData = {title: 'Nan gỗ lam (' + g.c + ')', rows: [['Nan', q.rong + 'x' + q.cao + ' mm, tim cách tim ' + q.buoc + ' mm (đo trên mặt cắt)'], ['Mặt cắt ' + g.c, CE.det[g.c] || '']]}; grp(r.f, 'ceil').add(nm); }
       g.tiles.forEach(T => { const m = extrude(T, [], g.wood, 15, mat(0xb98a5c, .95)); m.userData = ud; addEdges(m); grp(r.f, 'ceil').add(m); ceilMeshes.push(m); });
-      const m = extrude(g.frame, g.tiles, g.bot, 15, mat(0x8a5f36, .95)); m.userData = ud; addEdges(m); grp(r.f, 'ceil').add(m); ceilMeshes.push(m);
+      g.dam.forEach(q => { const m = extrude(q.o, q.h, g.bot, g.wood - g.bot, mat(0x8a5f36, .95)); m.userData = ud; addEdges(m); grp(r.f, 'ceil').add(m); ceilMeshes.push(m); });
+      return;
+    }
+    // dải mặt quét theo nét mặt cắt: Q là danh sách [đường, cao độ], mỗi đường cùng số điểm
+    const quetNet = (Q, kin, title, mau, rows) => { const pos = []; for(let k = 0; k + 1 < Q.length; k++){ const [A, za] = Q[k], [B, zb] = Q[k+1], n = A.length; for(let i = 0; i < (kin ? n : n - 1); i++){ const j = (i+1) % n, v = [[A[i], za], [A[j], za], [B[j], zb], [A[i], za], [B[j], zb], [B[i], zb]]; v.forEach(([p, z]) => pos.push(mm(p[0]), mm(z), -mm(p[1]))); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat(mau, .95)); m.userData = {title, rows}; grp(r.f, 'ceil').add(m); };
+    if(r.day){ const m = extrude(r.poly, r.kids.filter(k => k.absorbed == null || k.absorbed === r.id).map(k => k.poly), r.zc, r.day, mat(0x8a5f36, .95)); m.userData = {title: 'Nẹp gỗ 60x20 quanh ô (C12)', rows: [['Đáy nẹp', lv(r.zc)], ['Mặt cắt C12', CE.det.C12 || '']]}; addEdges(m); grp(r.f, 'ceil').add(m); return; }
+    if(r.sec){
+      const c = r.sec, ten = ' (' + c.c + ')', rows = [['Mặt cắt ' + c.c, CE.det[c.c] || ''], ['Mặt trần thấp', lv(c.base)], ['Mặt trần trong ô', lv(r.zc)]];
+      c.net.forEach(([t, m, P]) => quetNet(P.map(([d, z]) => [d ? offsetPoly(r.poly, d) : r.poly, c.base + z]), true, t + ten, m === 'go' ? 0x8a5f36 : 0xdedad2, rows));
+      ud.rows = [['Kiểu', CE.det[c.c] || c.c], ['Mặt trần thấp', lv(c.base)], ['Mặt trần trong ô', lv(r.zc)]].concat(ud.rows.slice(1).filter(q => !/^Mặt cắt/.test(q[0])));
+      const m = extrude(c.dinh[0] ? offsetPoly(r.poly, c.dinh[0]) : r.poly, r.kids.filter(k => k.absorbed == null).map(q => q.poly), r.zc, 12, mat(color, .9)); m.userData = ud; addEdges(m); grp(r.f, 'ceil').add(m); ceilMeshes.push(m);
       return;
     }
     if(r.cove){
@@ -354,31 +374,23 @@ function renderCeil(CE, K){
       return;
     }
     if(r.prof){
-      const pr = r.prof, H = (x, y) => mm(CE.hProf(r, x, y));
-      if(pr.box){ const bm = extrude(pr.box, [], pr.boxBot, pr.crown - pr.boxBot, mat(0x8a5f36, .95)); bm.userData = {title: 'Hộp gỗ đỉnh mái (' + pr.c + ')', rows: [['Đáy hộp', lv(pr.boxBot)], ['Đỉnh', lv(pr.crown)]]}; addEdges(bm); grp(r.f, 'ceil').add(bm); }
-      const pos = [], idx = [];
-      const V = (x, y, z) => { pos.push(mm(x), z, -mm(y)); return pos.length/3 - 1; };
-      if(pr.type === 'dome'){
-        const NS = 72, NR = 24, rad = [];
-        for(let k = 0; k <= NR; k++) rad.push(pr.R * (1 - k/NR));
-        const ring = rad.map(rr => { const row = []; for(let j = 0; j < NS; j++){ const a = j/NS*Math.PI*2, x = pr.cx + rr*Math.cos(a), y = pr.cy + rr*Math.sin(a); row.push(V(x, y, H(x, y))); } return row; });
-        for(let k = 0; k < NR; k++) for(let j = 0; j < NS; j++){ const a = ring[k][j], b = ring[k][(j+1)%NS], c = ring[k+1][(j+1)%NS], d = ring[k+1][j]; idx.push(a, b, c, a, c, d); }
-      } else {
-        let P = r.poly.slice(0, 4);
-        const dir = (a, b) => { const L = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1; return [(b[0]-a[0])/L, (b[1]-a[1])/L]; };
-        const e0 = dir(P[0], P[1]); if(Math.abs(e0[0]*pr.u[0] + e0[1]*pr.u[1]) < .7) P = [P[1], P[2], P[3], P[0]];
-        const lerp = (a, b, t) => [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
-        const NA = 64, NB = 6, grid = [];
-        for(let i = 0; i <= NA; i++){ const row = []; for(let j = 0; j <= NB; j++){ const q = lerp(lerp(P[0], P[1], i/NA), lerp(P[3], P[2], i/NA), j/NB); row.push(V(q[0], q[1], H(q[0], q[1]))); } grid.push(row); }
-        for(let i = 0; i < NA; i++) for(let j = 0; j < NB; j++){ const a = grid[i][j], b = grid[i+1][j], c = grid[i+1][j+1], d = grid[i][j+1]; idx.push(a, b, c, a, c, d); }
-        // mặt hồi hai đầu + chân đứng
-        [[P[0], P[1]], [P[3], P[2]]].forEach(([A, B]) => { for(let i = 0; i < NA; i++){ const q0 = lerp(A, B, i/NA), q1 = lerp(A, B, (i+1)/NA); const a = V(q0[0], q0[1], mm(pr.base)), b = V(q1[0], q1[1], mm(pr.base)), c = V(q1[0], q1[1], H(q1[0], q1[1])), d = V(q0[0], q0[1], H(q0[0], q0[1])); idx.push(a, b, c, a, c, d); } });
-        [[P[0], P[3]], [P[1], P[2]]].forEach(([A, B]) => { const ha = H(A[0], A[1]); if(ha - mm(pr.base) > .005){ const a = V(A[0], A[1], mm(pr.base)), b = V(B[0], B[1], mm(pr.base)), c = V(B[0], B[1], ha), d = V(A[0], A[1], ha); idx.push(a, b, c, a, c, d); } });
-      }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, mat(color, .92));
-      ud.rows = [['Kiểu', CE.det[pr.c] || pr.c], ['Chân', lv(pr.base)], ['Đỉnh', lv(pr.crown) + ' (cao ' + (pr.crown - pr.base) + ' mm)']].concat(ud.rows.slice(1));
-      m.userData = ud; grp(r.f, 'ceil').add(m); ceilMeshes.push(m);
+      const pr = r.prof, ten = ' (' + pr.c + ')', rows = [['Mặt cắt ' + pr.c, CE.det[pr.c] || '']];
+      // hai mép dọc theo trục vòm: e0 phía s0, e1 phía s1
+      let P = r.poly.slice(0, 4); 
+      const w = [-pr.u[1], pr.u[0]], tt = p => p[0]*w[0] + p[1]*w[1], T = P.map(tt), t0 = Math.min(...T), t1 = Math.max(...T), D = (s, t) => [pr.u[0]*s + w[0]*t, pr.u[1]*s + w[1]*t], duong = s => [D(s, t0), D(s, t1)], tim = (pr.s0 + pr.s1)/2, nua = (pr.s1 - pr.s0)/2;
+      const net = []; const h = d => CE.hProf(r, ...D(pr.s0 + d, (t0 + t1)/2), true), het = pr.vai ? nua - pr.vai : nua, NA = pr.type === 'barrel' ? 24 : 1;
+      for(let i = 0; i <= NA; i++){ const d = i ? (i === NA ? het - (pr.vai ? .01 : 0) : het*i/NA) : .01; net.push([d, h(d)]); }
+      const X = (d, ben) => ben ? pr.s1 - d : pr.s0 + d;
+      ud.rows = [['Kiểu', CE.det[pr.c] || pr.c], ['Chân', lv(pr.base)], ['Đỉnh', lv(pr.crown) + ' (cao ' + (pr.crown - pr.base) + ' mm)']].concat(ud.rows.slice(1).filter(q => !/^Mặt cắt/.test(q[0])));
+      const pos = []; const mat4 = (A, B, za, zb) => [[A[0], za], [A[1], za], [B[1], zb], [A[0], za], [B[1], zb], [B[0], zb]].forEach(([p, z]) => pos.push(mm(p[0]), mm(z), -mm(p[1])));
+      [0, 1].forEach(ben => { for(let i = 0; i < NA; i++) mat4(duong(X(net[i][0], ben)), duong(X(net[i+1][0], ben)), net[i][1], net[i+1][1]); });
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals(); const m = new THREE.Mesh(geo, mat(color, .92)); m.userData = ud; grp(r.f, 'ceil').add(m); ceilMeshes.push(m);
+      [0, 1].forEach(ben => { if(pr.chan) quetNet([[0, pr.base], [0, pr.base + pr.chan]].map(([d, z]) => [duong(X(d, ben)), z]), false, 'Chân đứng' + ten, 0xdedad2, rows);
+        if(pr.go) quetNet([[0, 0], [pr.go, 0], [pr.go, pr.goCao], [pr.go - 9, pr.goCao], [pr.go - 9, pr.goCao - 16], [0, pr.goCao - 16]].map(([d, z]) => [duong(X(d, ben)), pr.base + z]), false, 'Gờ hắt LED' + ten, 0xdedad2, rows);
+        if(pr.hop) quetNet([[0, pr.hop[0][1]]].concat(pr.hop, [[pr.vai, pr.crown - pr.base]]).map(([e, z]) => [duong(tim + (ben ? e : -e)), pr.base + z]), false, 'Hộp gỗ giữa ô ôm dầm' + ten, 0x8a5f36, rows.concat([['Đáy hộp', lv(pr.base + pr.hop[0][1])]])); });
+      // mặt hồi hai đầu
+      [t0, t1].forEach(t => { const pos = []; if(pr.vai){ const a = D(tim - pr.vai, t), b = D(tim + pr.vai, t); [[a, pr.base], [b, pr.base], [b, pr.crown], [a, pr.base], [b, pr.crown], [a, pr.crown]].forEach(([p, z]) => pos.push(mm(p[0]), mm(z), -mm(p[1]))); } [0, 1].forEach(ben => { for(let i = 0; i < NA; i++){ const a = D(X(net[i][0], ben), t), b = D(X(net[i+1][0], ben), t); [[a, pr.base], [b, pr.base], [b, net[i+1][1]], [a, pr.base], [b, net[i+1][1]], [a, net[i][1]]].forEach(([p, z]) => pos.push(mm(p[0]), mm(z), -mm(p[1]))); } });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); const q = new THREE.Mesh(g, mat(color, .92)); q.userData = {title: 'Mặt hồi hai đầu ô' + ten, rows}; grp(r.f, 'ceil').add(q); });
     } else {
       const m = extrude(r.poly, r.kids.filter(k => k.absorbed == null || k.absorbed === r.id).map(k => k.poly), r.zc, 15, mat(color, .9));
       m.userData = ud; addEdges(m); grp(r.f, 'ceil').add(m); ceilMeshes.push(m);
