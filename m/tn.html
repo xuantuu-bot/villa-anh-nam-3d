@@ -113,7 +113,7 @@ main{position:relative}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FL=['T1','T2','T3','M'],FLN={T1:'Tầng 1',T2:'Tầng 2',T3:'Tầng 3',M:'Mái'};
 const SYS={SP:['Thoát xí SP','#8d5524'],WP:['Thoát rửa, sàn WP','#2b8a3e'],VP:['Thông hơi VP','#c2255c'],RP:['Thoát mưa RP','#1c7ed6']};
-const FT={L45:['Lơi 45°','#f08c00'],C90:['Co 90°','#7048e8'],Y:['Y','#343a40'],Y2:['Y kép','#343a40'],T:['Tê','#868e96'],TT:['Tứ thông','#343a40'],CT:['Côn thu','#0ca678'],BTT:['Bịt thông tắc','#e8590c'],NB:['Nút bịt','#adb5bd'],FD:['Phễu thu sàn','#15aabf'],TRAP:['Con thỏ ngăn mùi','#c2255c'],RRD:['Phễu thu mưa','#74c0fc'],VC:['Chụp thông hơi','#e03131'],XPC:['Xi phông chai lavabo','#adb5bd'],XPR:['Xi phông chai chậu rửa','#868e96'],LCT:['Lưới chống côn trùng','#ced4da'],OBN:['Ống bọc ngoài qua mái','#868e96']};
+const FT={L45:['Lơi 45°','#f08c00'],C90:['Co 90°','#7048e8'],Y:['Y','#343a40'],Y2:['Y kép','#343a40'],T:['Tê','#868e96'],TT:['Tứ thông','#343a40'],CT:['Côn thu','#0ca678'],BTT:['Bịt thông tắc','#e8590c'],VAN:['Van','#c92a2a'],NB:['Nút bịt','#adb5bd'],FD:['Phễu thu sàn','#15aabf'],TRAP:['Con thỏ ngăn mùi','#c2255c'],RRD:['Phễu thu mưa','#74c0fc'],VC:['Chụp thông hơi','#e03131'],XPC:['Xi phông chai lavabo','#adb5bd'],XPR:['Xi phông chai chậu rửa','#868e96'],LCT:['Lưới chống côn trùng','#ced4da'],OBN:['Ống bọc ngoài qua mái','#868e96']};
 const KN={H:'Ống ngang',V:'Ống đứng nối thiết bị/phễu',S:'Ống đứng trục'};
 const st={fl:new Set(FL),sys:new Set(Object.keys(SYS)),lay:{kc:true,tx:true,tr:true,fit:true,sl:false,gi:true,tc:false}};
 const cv=document.getElementById('cv'),errEl=document.getElementById('err');
@@ -213,6 +213,7 @@ function fittingGeo(sp){
     if(kind==='BTT'){put(key,'BTT','p',collar(P,U.clone().negate(),r,dm*.55));put(key,'BTT','p',cylG(P,P.clone().addScaledVector(U,.18*dm),r*1.22,20));
       put(key,'BTT','w',cylG(P.clone().addScaledVector(U,.18*dm),P.clone().addScaledVector(U,.3*dm),r*.95,24));
       const nut=new THREE.BoxGeometry(dm*.55,dm*.12,dm*.55);nut.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP,U));const c=P.clone().addScaledVector(U,.36*dm);nut.translate(c.x,c.y,c.z);put(key,'BTT','w',nut);return;}
+    if(kind==='VAN'){put(key,'VAN','p',cylG(P.clone().addScaledVector(U,-.06),P.clone().addScaledVector(U,.06),r*1.5,20));return;}
     if(kind==='NB'){put(key,'NB','p',collar(P,U.clone().negate(),r,dm*.5));const g=new THREE.SphereGeometry(r*1.2,18,8,0,Math.PI*2,0,Math.PI/2);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP,U));g.translate(P.x,P.y,P.z);put(key,'NB','p',g);return;}
     if(kind==='FD'){put(key,'FD','p',cylG(P.clone().add(new THREE.Vector3(0,-.11,0)),P.clone().add(new THREE.Vector3(0,-.012,0)),.062,24));
       const pl=new THREE.BoxGeometry(.15,.012,.15);pl.translate(P.x,P.y-.006,P.z);put(key,'FD','m',pl);
