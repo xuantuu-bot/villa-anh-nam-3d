@@ -292,6 +292,7 @@ function archCeil(M, C, AW){
       band(ft.f, p1, q1, ft.z0, ft.z0, ft.z1, ft.z1, 'Hộp rèm ' + ft.c);
       const a = AW.above(ft.f, (p0[0]+p1[0]+q0[0]+q1[0])/4, (p0[1]+p1[1]+q0[1]+q1[1])/4);
       if(a && a.z - ft.z1 < 0) issues.push({floor: FN[ft.f], kind: 'Hộp rèm đâm vào kết cấu', where: ft.c + ' · ' + loc((p0[0]+p1[0])/2, (p0[1]+p1[1])/2), note: 'Đỉnh hộp rèm ở ' + lvTxt(ft.z1) + ', ' + a.by + ' đáy ở ' + lvTxt(a.z) + ' → vướng ' + Math.round(ft.z1 - a.z) + ' mm', x: (p0[0]+p1[0])/2, y: (p0[1]+p1[1])/2});
+    } else if(ft.t === 'cap'){ band(ft.f, ft.a, ft.b, ft.z0, ft.z0, ft.z1, ft.z1, ft.c ? 'Mặt dựng giật cấp (' + ft.c + ')' : 'Mặt dựng giật cấp trần');
     } else if(ft.t === 'face'){
       const zs = [0, .25, .5, .75, 1].map(t => AW.above(ft.f, ft.a[0] + (ft.b[0]-ft.a[0])*t, ft.a[1] + (ft.b[1]-ft.a[1])*t)).filter(Boolean).map(a => a.z);
       const top = zs.length ? Math.min(...zs) : null;
