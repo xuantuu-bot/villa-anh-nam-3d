@@ -10,7 +10,7 @@ const BO = { // bộ hiển thị: [tên, ảnh, nhóm/lớp rõ, nhóm mờ, s�
   sv:['Điện sân vườn', 'vuon', ['Điện sân vườn','Kết cấu','tuong','tu'], ['Kiến trúc','Kết cấu']], ca:['Camera', 'cam', ['Camera','Kết cấu','tuong','tu'], ['Kiến trúc','Kết cấu']], dh:['Điều hòa sơ bộ', 'dh', ['Điều hòa (sơ bộ)','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']],
   cs:['Chống sét', 'cset', ['Chống sét','tdat','pinlt','pin','dannong','Kết cấu','tuong','tu'], ['Kiến trúc','Kết cấu']],
   dn:['Mạng, camera', 'dnhe', ['dn','dnday','cam','camday','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']],
-  tr:['Đóng trần', 'tran', ['Trần'], ['Kiến trúc','Kết cấu'], 0], me:['Phối hợp cơ điện', 'day', ['Cấp nước','Thoát nước','Điện','cskim','cscap','cscoc','csspd','csden','pin','dannong','Kết cấu'], ['Kiến trúc','Kết cấu']]};
+  tr:['Đóng trần', 'tran', ['Trần'], ['Kiến trúc','Kết cấu'], 0], me:['Phối hợp cơ điện', 'day', ['Cấp nước','Thoát nước','Điện','cskim','cscap','cscoc','csspd','csden','pin','Điều hòa (sơ bộ)','Điện sân vườn','cam','camday','Kết cấu'], ['Kiến trúc','Kết cấu']]};
 // RIENG: trang riêng cho một nhà thầu (dien-nhe.html), chỉ hiện phần việc của họ
 const RIENG = BO[window.RIENG] ? window.RIENG : '', LRIENG = RIENG && ['dn','dnday','cam','camday','camv'];
 const S = {bo:'kt', on:new Set(), mo:new Set(), son:0, tang:'all', cat:{x:0, y:0, z:0, on:0, truc:'z', dao:0}, tach:0, do:0, chu:0}; // chu: đang làm nổi một nhóm, phần còn lại vẽ mờ
