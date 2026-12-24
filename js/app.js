@@ -8,7 +8,7 @@ const BO = { // bộ hiển thị: [tên, ảnh, nhóm/lớp rõ, nhóm mờ, s�
   kt:['Kiến trúc', 'pc', ['tuong','cua','vuon','Kết cấu'], [], 1], kc:['Kết cấu', 'kc', ['Kết cấu'], []], ht:['Hoàn thiện', 'op', ['Hoàn thiện','thang','san','tuong'], ['Kiến trúc','Kết cấu']],
   cn:['Cấp nước', 'cap', ['Cấp nước','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']], tn:['Thoát nước', 'tn', ['Thoát nước','Kết cấu','tb','dao'], ['Kiến trúc','Kết cấu']], di:['Điện', 'dien', ['Điện','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']],
   sv:['Điện sân vườn', 'vuon', ['Điện sân vườn','Kết cấu','tuong','tu'], ['Kiến trúc','Kết cấu']], ca:['Camera', 'cam', ['Camera','Kết cấu','tuong','tu'], ['Kiến trúc','Kết cấu']], dh:['Điều hòa sơ bộ', 'dh', ['Điều hòa (sơ bộ)','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']],
-  cs:['Chống sét', 'cset', ['Chống sét','tdat','pinlt','Kết cấu','tuong','tu'], ['Kiến trúc','Kết cấu']],
+  cs:['Chống sét', 'cset', ['Chống sét','tdat','pinlt','pin','dannong','Kết cấu','tuong','tu'], ['Kiến trúc','Kết cấu']],
   dn:['Mạng, camera', 'dnhe', ['dn','dnday','cam','camday','Kết cấu','tuong'], ['Kiến trúc','Kết cấu']],
   tr:['Đóng trần', 'tran', ['Trần'], ['Kiến trúc','Kết cấu'], 0], me:['Phối hợp cơ điện', 'day', ['Cấp nước','Thoát nước','Điện','Kết cấu'], ['Kiến trúc','Kết cấu']]};
 // RIENG: trang riêng cho một nhà thầu (dien-nhe.html), chỉ hiện phần việc của họ
@@ -295,7 +295,7 @@ xep();
 const demLai = () => { for(const k in dem) delete dem[k]; items.forEach(i => { if(!i.bo) dem[i.L] = (dem[i.L] || 0) + 1; }); };
 // các bước dựng: 0 kiến trúc và kết cấu, 1 hoàn thiện, 2 cấp nước, 3 thoát nước, 4 điện. Chế độ nhẹ chỉ dựng bước nào đang cần
 const xongB = new Set(), choB = new Set(); let hangB = Promise.resolve(), tongB = 0, lamR = 0, hong = 0, cuB = null;
-const canL = L => canB([...new Set(L.map(l => ({'Hoàn thiện':1, 'Trần':5, 'Cấp nước':2, 'Thoát nước':3, 'Điện':4, 'Điện sân vườn':6, 'Camera':6, 'Chống sét':6, 'Điều hòa (sơ bộ)':7}[LOP[l][0]] || 0)))]);
+const canL = L => canB([...new Set(L.flatMap(l => ['tdat', 'pinlt', 'pin', 'dannong'].includes(l) ? [6] : [l]).map(l => l === 6 ? 6 : ({'Hoàn thiện':1, 'Trần':5, 'Cấp nước':2, 'Thoát nước':3, 'Điện':4, 'Điện sân vườn':6, 'Camera':6, 'Chống sét':6, 'Điều hòa (sơ bộ)':7}[LOP[l][0]] || 0)))]);
 function canB(I){ I.forEach(i => { if(choB.has(i)) return; choB.add(i); tongB++; hangB = hangB.then(() => dungB(i)); }); return hangB; }
 async function dungB(i){ if(hong) return; const [t, f] = BUOC[i], g = cuB && cuB.p; $('nap').hidden = false; $('nap').firstElementChild.textContent = t; $('nap').style.setProperty('--p', (lamR + .4)/tongB*100 + '%'); await new Promise(r => setTimeout(r, 30));
   try { await f(); } catch(e){ console.error(e); if(!i){ hong = 1; $('cho').lastElementChild.textContent = 'Không dựng được mô hình. Tải lại trang để thử lại.'; return; } bao('Một phần mô hình chưa dựng được: ' + t.replace('Đang dựng ', '')); }
