@@ -23,6 +23,7 @@ header h1{font-size:18px;line-height:1.2;font-weight:700;margin:0;flex:none}
 .pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pre button{border-radius:10px;overflow:hidden;background:var(--soft);font-size:13px;font-weight:600;line-height:1.2;text-align:center;padding-bottom:8px;border:2px solid transparent}.pre button[aria-pressed=true]{border-color:var(--acc)}
 .pre img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:7px}
+#nhan b.cset{background:#d9480f;color:#fff;border-color:#fff}
 #nhan b.cn{background:#0b7285;color:#fff;border-color:#fff}
 .gh{display:flex;align-items:center;gap:4px;margin-top:16px;border-bottom:1px solid var(--line)}.gh h2{margin:0!important;flex:1}
 .gh button,.lp .mat{height:44px;min-width:44px;display:grid;place-content:center;border-radius:8px;color:var(--mute)}
