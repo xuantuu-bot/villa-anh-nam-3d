@@ -65,7 +65,7 @@ const TF = f => ({TUM:'M', GIUA:'T1', CT:'T1'}[f] || f);
 async function kienTruc(){
   const [M, A, KT] = await Promise.all([J('model'), J('arch'), J('kiemtra').catch(() => null)]); DL.M = M; DL.A = A; DL.KT = KT;
   M.slabs.forEach(s => { const a = dt(s.outer) - (s.holes || []).reduce((x, h) => x + dt(h), 0);
-    const it = themItem({t:'Sàn dày ' + s.t, r:[['Mặt trên', caoDo(s.top)], ['Diện tích', so(a, 2) + ' m²']], L:'san', f:TF(s.floor), k:'san|'+s.t, area:a}); them(it, khoi(s.outer, s.holes, s.top - s.t, s.t), LOP.san[2], {canh:25}); });
+    const it = themItem({t:s.ten || 'Sàn dày ' + s.t, r:[['Mặt trên', caoDo(s.top)], ['Diện tích', so(a, 2) + ' m²']], L:'san', f:TF(s.floor), k:'san|'+(s.ten ? 'gờ mái' : s.t), area:a}); them(it, khoi(s.outer, s.holes, s.top - s.t, s.t), LOP.san[2], {canh:25}); });
   M.beams.forEach(b => { const dx = b.q[0]-b.p[0], dy = b.q[1]-b.p[1], l = Math.hypot(dx, dy);
     const it = themItem({t:'Dầm ' + b.name + ' ' + b.b + 'x' + b.h, r:[['Đỉnh dầm', caoDo(b.top)], ['Đáy dầm', caoDo(b.top - b.h)], ['Chiều dài tim', so(l/1000, 2) + ' m']], L:'dam', f:TF(b.floor), k:'dam|'+b.b+'x'+b.h, len:l/1000});
     them(it, hop((b.p[0]+b.q[0])/2, (b.p[1]+b.q[1])/2, b.top - b.h/2, l, b.h, b.b, Math.atan2(dy, dx)), LOP.dam[2], {canh:25}); });
