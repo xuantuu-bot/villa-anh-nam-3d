@@ -76,10 +76,10 @@ async function kienTruc(){
   AW.pieces.forEach(p => { if(p.zb == null || p.zt - p.zb < 1) return;
     const it = themItem({t:(p.name || 'Tường').replace(/^[\w.]+?\.(?=[A-ZĐa-z])/, '').replace(/^Tuong/i, 'Tường').replace(/duoi/g, 'dưới').replace(/\bsan\b/g, 'sàn').replace(/\bdam\b/g, 'dầm').replace(/\bcua\b/g, 'cửa').replace(/\bb(\d+)/, 'dày $1').replace(/\btren\b/g, 'trên').replace(/\bngan\b/g, 'ngăn'), r:[['Mã tường', p.code], ['Dày', (p.th || p.t) + ' mm'], ['Chân', caoDo(p.zb)], ['Đỉnh', caoDo(p.zt)]], L:'tuong', f:p.f, k:'tuong|'+p.code}); them(it, khoi(p.poly, [], p.zb, p.zt - p.zb), go.has(p.code) ? '#b07c4f' : LOP.tuong[2], {canh:30}); });
   (A.openings || []).forEach(o => { const dx = o.p1[0]-o.p0[0], dy = o.p1[1]-o.p0[1], l = Math.hypot(dx, dy); if(l < 200) return; const a = Math.atan2(dy, dx), cx = (o.p0[0]+o.p1[0])/2, cy = (o.p0[1]+o.p1[1])/2, H = o.z1 - o.z0, ux = dx/l, uy = dy/l;
-    const it = themItem({t:'Khung kính ' + (o.tag || ''), r:[['Rộng x cao', Math.round(l) + ' x ' + Math.round(H) + ' mm'], ['Chân', caoDo(o.z0)], ['Đỉnh', caoDo(o.z1)]], L:'cua', f:o.f, k:'cua|'+(o.tag || Math.round(l)+'x'+Math.round(H)), area:l*H/1e6});
+    const it = themItem({t:'Khung kính ' + (o.tag || ''), r:[['Rộng x cao', Math.round(l) + ' x ' + Math.round(H) + ' mm'], ['Chân', caoDo(o.z0)], ['Đỉnh', caoDo(o.z1)], ...(o.gc ? [['Ghi chú', o.gc]] : [])], L:'cua', f:o.f, k:'cua|'+(o.tag || Math.round(l)+'x'+Math.round(H)), area:l*H/1e6});
     them(it, hop(cx, cy, o.z0 + H/2, l - 20, H - 20, 24, a), '#7d98a4'); const F = '#2b2d30', x = (t, z, w, h, d) => them(it, hop(cx + ux*t, cy + uy*t, z, w, h, d, a), F);
     x(0, o.z1 - 30, l, 60, 120); x(0, o.z0 + 30, l, 60, 120); x(30 - l/2, o.z0 + H/2, 60, H, 120); x(l/2 - 30, o.z0 + H/2, 60, H, 120);
-    const n = Math.max(0, Math.round(l/1300) - 1); for(let i = 1; i <= n; i++) x((i/(n+1) - .5)*l, o.z0 + H/2, 45, H, 110); if(H > 1800) x(0, o.z0 + Math.min(2400, H - 500), l, 45, 110); });
+    const n = Math.max(0, Math.round(l/1300) - 1); for(let i = 1; i <= n; i++) x((i/(n+1) - .5)*l, o.z0 + H/2, 45, H, 110); if(H > 1800 && !o.tron) x(0, o.z0 + Math.min(2400, H - 500), l, 45, 110); });
   // sân vườn: ý tưởng minh họa, không phải số liệu thiết kế
   const vuon = themItem({t:'Sân vườn minh họa', r:[['Ghi chú', 'Hình gợi ý, không phải thiết kế']], L:'vuon', f:'N', k:'vuon', bo:1});
   const tam = (x0, y0, x1, y1, z, c) => them(vuon, hop((x0+x1)/2, (y0+y1)/2, z - 20, x1-x0, 40, y1-y0, 0), c);
