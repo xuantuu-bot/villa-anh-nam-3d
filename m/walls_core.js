@@ -296,8 +296,9 @@ function archCeil(M, C, AW){
       band(K, c, d, z, z, z + 50, z + 50, 'Gờ đỡ LED' + t); band(K, e, g, z, z, ft.z1, ft.z1, 'Thành hõm hắt LED' + t);
       [[a, e], [b, g]].forEach(([p, q]) => band(K, p, q, z, z, ft.z1, ft.z1, 'Đầu khe hắt LED' + t));
       strips.push({f: K, poly: [a, b, g, e], z: ft.z1, c: 'C13', ten: 'Mặt trên khe hắt LED', day: 9}, {f: K, poly: [c, d, g, e], z: z + 22, c: 'C13', ten: 'Mặt gờ đỡ LED', day: 12});
-    } else if(ft.t === 'mep'){ const n = ft.poly.length, Q = offsetPoly(ft.poly, 50), t = ' (C14)';
-      ft.canh.forEach(i => { const j = (i+1) % n, a = ft.poly[i], b = ft.poly[j], c = Q[i], d = Q[j]; band(ft.f, a, b, ft.z0 + 50, ft.z0 + 50, ft.z1, ft.z1, 'Mặt dựng có miệng gió' + t);
+    } else if(ft.t === 'mep'){ const n = ft.poly.length, sg = ft.poly.reduce((x, p, i) => { const q = ft.poly[(i+1) % n]; return x + p[0]*q[1] - q[0]*p[1]; }, 0) > 0 ? -1 : 1, t = ' (C14)';
+      const CA = ft.canh.map(i => [ft.poly[i], ft.poly[(i+1) % n]]), noi = (ft.cot || []).map(([i, j]) => [ft.poly[i], ft.poly[j]]), G = CA.concat(noi), mep = p => { const D = G.filter(g => g.some(q => q[0] === p[0] && q[1] === p[1])).map(([u, v]) => { const l = Math.hypot(v[0]-u[0], v[1]-u[1]); return [(v[1]-u[1])/l*sg, -(v[0]-u[0])/l*sg]; }); if(D.length < 2) return [p[0] + D[0][0]*50, p[1] + D[0][1]*50]; const m = [D[0][0]+D[1][0], D[0][1]+D[1][1]], k = 100/(m[0]*m[0]+m[1]*m[1]); return [p[0] + m[0]*k, p[1] + m[1]*k]; };
+      G.forEach(([a, b], q) => { const c = mep(a), d = mep(b); if(q < CA.length) band(ft.f, a, b, ft.z0 + 50, ft.z0 + 50, ft.z1, ft.z1, 'Mặt dựng có miệng gió' + t);
         strips.push({f: ft.f, poly: [a, b, d, c], z: ft.z0, c: 'C14', ten: 'Gờ chân 50x50', day: 50}, {f: ft.f, poly: [a, b, d, c], z: ft.chi[0], c: 'C14', ten: 'Chỉ hồ hoặc thạch cao 50x200', day: ft.chi[1] - ft.chi[0]}); });
     } else if(ft.t === 'cap'){ band(ft.f, ft.a, ft.b, ft.z0, ft.z0, ft.z1, ft.z1, ft.c ? 'Mặt dựng giật cấp (' + ft.c + ')' : 'Mặt dựng giật cấp trần');
     } else if(ft.t === 'face'){
