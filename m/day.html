@@ -442,15 +442,15 @@ document.getElementById('csv').addEventListener('click', () => {
 
 
 // ================= TUYẾN DÂY: tủ → công tắc → đèn; tủ → ổ cắm (wiring.json) =================
-const CABCOL = {HRL: 0xd6372b, BRL: 0xff9800, TRV: 0xb03cd6, HRS: 0x0b3d91, BRS: 0x2f8be0, PW6: 0x00897b, PW25: 0x4db6ac};
-const CABKIND = {HRL: 'wl', BRL: 'wl', TRV: 'wt', HRS: 'ws', BRS: 'ws', PW6: 'wp', PW25: 'wp'};
+const CABCOL = {HRL: 0xd6372b, BRL: 0xff9800, TRV: 0xb03cd6, HRS: 0x0b3d91, BRS: 0x2f8be0, PW6: 0x00897b, PW25: 0x4db6ac, AC: 0x7950f2, QH: 0x0ca678};
+const CABKIND = {HRL: 'wl', BRL: 'wl', TRV: 'wt', HRS: 'ws', BRS: 'ws', PW6: 'wp', PW25: 'wp', AC: 'wp', QH: 'wl'};
 const wireObjs = []; let WJ = null; let curC = null;
 const wMat = {}, wDim = {};
 function wmat(cab){ return wMat[cab] || (wMat[cab] = new THREE.LineBasicMaterial({color: CABCOL[cab]})); }
 function wdim(cab){ return wDim[cab] || (wDim[cab] = new THREE.LineBasicMaterial({color: CABCOL[cab], transparent: true, opacity: .12})); }
 const zFloor = z => z < 5250 ? 'T1' : z < 9050 ? 'T2' : 'T3';
 ray.params.Line = {threshold: .07};
-const CABN = {HRL: 'Dây tủ → công tắc', BRL: 'Dây công tắc → đèn', TRV: 'Dây đảo chiều', HRS: 'Dây tủ → ổ đầu', BRS: 'Dây ổ → ổ', PW6: 'Dây cấp nguồn chờ', PW25: 'Dây cấp nguồn chờ'};
+const CABN = {HRL: 'Dây tủ → công tắc', BRL: 'Dây công tắc → đèn', TRV: 'Dây đảo chiều', HRS: 'Dây tủ → ổ đầu', BRS: 'Dây ổ → ổ', PW6: 'Dây cấp nguồn chờ', PW25: 'Dây cấp nguồn chờ', AC: 'Dây cấp nguồn dàn lạnh', QH: 'Dây công tắc → quạt hút'};
 const fmtL = v => (v || 0).toFixed(1).replace('.', ',');
 const wireReady = fetch('wiring.json').then(r => r.json()).then(J => {
   WJ = J;
@@ -512,7 +512,7 @@ const wireReady = fetch('wiring.json').then(r => r.json()).then(J => {
   const totL = c => Object.values(c.len).reduce((a, b) => a + b, 0);
   document.getElementById('circs').innerHTML = Object.entries(byP).map(([p, ids]) => `<details class="grp"${p === 'MDB' ? ' open' : ''}><summary>${esc(p)} (${ids.length} mạch)</summary>` + ids.map(i => {
     const c = J.circ[i]; const n = c.n;
-    return `<div class="iss a c" data-c="${i}" tabindex="0" style="border-left-color:#${(c.kind === 'light' ? CABCOL.HRL : c.kind === 'socket' ? CABCOL.HRS : CABCOL.PW6).toString(16).padStart(6, '0')}"><b>${esc(c.id)}</b><em>${esc(c.name.replace(/^CẤP NGUỒN /, ''))}</em>${kindTxt[c.kind]} · ${c.floors.join(', ')} · ${n.den ? n.den + ' đèn, ' + n.ct + ' CT' : n.oc + (c.kind === 'power' ? ' điểm chờ' : ' ổ cắm')} · dây ${fmtL(totL(c))} m${c.warn.length ? ' · ⚠ ' + c.warn.length : ''}</div>`;
+    return `<div class="iss a c" data-c="${i}" tabindex="0" style="border-left-color:#${(c.kind === 'light' ? CABCOL.HRL : c.kind === 'socket' ? CABCOL.HRS : CABCOL.PW6).toString(16).padStart(6, '0')}"><b>${esc(c.id)}</b><em>${esc(c.name.replace(/^CẤP NGUỒN /, ''))}</em>${kindTxt[c.kind]} · ${c.floors.join(', ')} · ${n.den ? n.den + ' đèn, ' + n.ct + ' CT' : n.dl && !n.oc ? n.dl + ' dàn lạnh' : n.oc + (c.kind === 'power' ? ' điểm chờ' : ' ổ cắm')} · dây ${fmtL(totL(c))} m${c.warn.length ? ' · ⚠ ' + c.warn.length : ''}</div>`;
   }).join('') + '</details>').join('');
   // BOQ
   document.getElementById('wboq').innerHTML = J.boq.cable.map(r => `<span>${esc(r[0])}</span><span>${fmtL(r[1])} m</span>`).join('')
@@ -616,7 +616,7 @@ document.getElementById('wcsv').addEventListener('click', () => {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const n = v => v ? String(v).replace('.', ',') : '';
   const head = ['Tu', 'Mach', 'Mo_ta_nguyen_ly', 'Thiet_bi_bao_ve', 'Loai', 'Tang', 'So_den', 'So_cong_tac', 'So_o_cam', 'Day_ve_tu', 'Dai_day_ve_tu (m)', 'Day_trong_mach', 'Dai_day_trong_mach (m)', 'Day_dao_chieu', 'Dai_day_dao (m)', 'Ong_PVC_D20 (m)', 'Doi_chieu', 'Ghi_chu'];
-  const rows = WJ.circ.map(c => { const sp = c.spec || {}, L = c.len, hr = L.HRL ? 'HRL' : L.HRS ? 'HRS' : (L.PW6 ? 'PW6' : 'PW25'), br = L.BRL ? 'BRL' : 'BRS';
+  const rows = WJ.circ.map(c => { const sp = c.spec || {}, L = c.len, hr = L.HRL ? 'HRL' : L.HRS ? 'HRS' : (L.PW6 ? 'PW6' : L.AC ? 'AC' : 'PW25'), br = L.BRL ? 'BRL' : 'BRS';
     const st = (c.chk || []).some(x => x[0] === 'err') ? 'Không khớp' : (c.chk || []).some(x => x[0] === 'warn') ? 'Cần xem' : 'Khớp';
     return [c.panel, c.id, (c.sched || {}).desc || c.name, (c.sched || {}).mcb || '', c.kind, c.floors.join(' '), c.n.den, c.n.ct, c.n.oc, sp[hr] || '', n(L[hr]), sp[br] || '', n(L[br]), sp.TRV || '', n(L.TRV), n(c.cond), st, (c.chk || []).filter(x => x[0] === 'err' || x[0] === 'warn').map(x => x[1]).concat(c.warn).join(' | ')].map(q).join(','); });
   const b = document.getElementById('wcsv');
