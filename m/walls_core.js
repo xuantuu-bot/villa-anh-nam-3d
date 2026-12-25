@@ -292,6 +292,13 @@ function archCeil(M, C, AW){
       band(ft.f, p1, q1, ft.z0, ft.z0, ft.z1, ft.z1, 'Hộp rèm ' + ft.c);
       const a = AW.above(ft.f, (p0[0]+p1[0]+q0[0]+q1[0])/4, (p0[1]+p1[1]+q0[1]+q1[1])/4);
       if(a && a.z - ft.z1 < 0) issues.push({floor: FN[ft.f], kind: 'Hộp rèm đâm vào kết cấu', where: ft.c + ' · ' + loc((p0[0]+p1[0])/2, (p0[1]+p1[1])/2), note: 'Đỉnh hộp rèm ở ' + lvTxt(ft.z1) + ', ' + a.by + ' đáy ở ' + lvTxt(a.z) + ' → vướng ' + Math.round(ft.z1 - a.z) + ' mm', x: (p0[0]+p1[0])/2, y: (p0[1]+p1[1])/2});
+    } else if(ft.t === 'khe'){ const [a, b] = ft.tuong, [c, d] = ft.mo, [e, g] = ft.sau, z = ft.z0, t = ' (C13)', K = ft.f;
+      band(K, c, d, z, z, z + 50, z + 50, 'Gờ đỡ LED' + t); band(K, e, g, z, z, ft.z1, ft.z1, 'Thành hõm hắt LED' + t);
+      [[a, e], [b, g]].forEach(([p, q]) => band(K, p, q, z, z, ft.z1, ft.z1, 'Đầu khe hắt LED' + t));
+      strips.push({f: K, poly: [a, b, g, e], z: ft.z1, c: 'C13', ten: 'Mặt trên khe hắt LED', day: 9}, {f: K, poly: [c, d, g, e], z: z + 22, c: 'C13', ten: 'Mặt gờ đỡ LED', day: 12});
+    } else if(ft.t === 'mep'){ const n = ft.poly.length, Q = offsetPoly(ft.poly, 50), t = ' (C14)';
+      ft.canh.forEach(i => { const j = (i+1) % n, a = ft.poly[i], b = ft.poly[j], c = Q[i], d = Q[j]; band(ft.f, a, b, ft.z0 + 50, ft.z0 + 50, ft.z1, ft.z1, 'Mặt dựng có miệng gió' + t);
+        strips.push({f: ft.f, poly: [a, b, d, c], z: ft.z0, c: 'C14', ten: 'Gờ chân 50x50', day: 50}, {f: ft.f, poly: [a, b, d, c], z: ft.chi[0], c: 'C14', ten: 'Chỉ hồ hoặc thạch cao 50x200', day: ft.chi[1] - ft.chi[0]}); });
     } else if(ft.t === 'cap'){ band(ft.f, ft.a, ft.b, ft.z0, ft.z0, ft.z1, ft.z1, ft.c ? 'Mặt dựng giật cấp (' + ft.c + ')' : 'Mặt dựng giật cấp trần');
     } else if(ft.t === 'face'){
       const zs = [0, .25, .5, .75, 1].map(t => AW.above(ft.f, ft.a[0] + (ft.b[0]-ft.a[0])*t, ft.a[1] + (ft.b[1]-ft.a[1])*t)).filter(Boolean).map(a => a.z);
@@ -398,8 +405,8 @@ function renderCeil(CE, K){
     }
   });
   CE.strips.forEach(s => {
-    const m = extrude(s.poly, [], s.z, 15, mat(0xf1efe9, .9));
-    m.userData = {title: 'Hộp rèm (' + s.c + ')', rows: [['Mô tả', CE.det[s.c] || ''], ['Đỉnh hộp', lv(s.z)]]};
+    const m = extrude(s.poly, [], s.z, s.day || 15, mat(0xf1efe9, .9));
+    m.userData = s.ten ? {title: s.ten + ' (' + s.c + ')', rows: [['Mặt cắt ' + s.c, CE.det[s.c] || ''], ['Cao độ đáy', lv(s.z)]]} : {title: 'Hộp rèm (' + s.c + ')', rows: [['Mô tả', CE.det[s.c] || ''], ['Đỉnh hộp', lv(s.z)]]};
     addEdges(m); grp(s.f, 'ceil').add(m);
   });
   const bandMat = mat(0xdedad2, .9);
